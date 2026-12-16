@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANDERIBAR TPV — Catálogo Oficial</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent: #0d9488;
+      --bg: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      color: #fff;
+      padding: 22px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.7rem; letter-spacing: 1px; }
+    header .sponsor { font-size: 0.75rem; opacity: 0.85; font-style: italic; margin-top: 4px; display: block; }
+    header .rate-pill {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.15);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+    }
+    .filters {
+      max-width: 1100px;
+      margin: 14px auto;
+      padding: 0 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filters input, .filters select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .filters input { flex: 1; min-width: 200px; }
+    .catalog {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .img-wrap {
+      width: 100%;
+      height: 155px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .cat-tag { font-size: 0.7rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .title { font-size: 0.92rem; font-weight: 600; margin: 4px 0; line-height: 1.25; }
+    .price-usd { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .price-cup { font-size: 0.82rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .stock-info { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+    .add-btn {
+      width: 100%;
+      padding: 9px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .floating-cart {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 600px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      z-index: 99;
+    }
+    .wa-btns { display: flex; gap: 6px; }
+    .wa-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    footer { text-align: center; padding: 20px 14px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ANDERIBAR TPV</h1>
+  <span class="sponsor">Sponsored by ROCHE Sales &amp; Shipment LLC</span>
+  <div class="rate-pill" id="rateInfo">Cargando precios actualizados...</div>
+</header>
+
+<div class="filters">
+  <input type="text" id="searchBox" placeholder="Buscar producto..." oninput="renderCatalog()" />
+  <select id="catFilter" onchange="renderCatalog()">
+    <option value="">Todas las categorías</option>
+  </select>
+</div>
+
+<div class="catalog" id="catalogGrid"></div>
+
+<footer>
+  <strong>ANDERIBAR TPV</strong> &bull; <em>Sponsored by ROCHE Sales &amp; Shipment LLC</em><br/>
+  Pedidos directos por WhatsApp: +53 59646684 / +53 54562314
+</footer>
+
+<div class="floating-cart" id="cartBar" style="display:none;">
+  <div>
+    <strong id="cartCount">0 productos</strong><br/>
+    <small id="cartTotals">$0.00 USD / 0 CUP</small>
+  </div>
+  <div class="wa-btns">
+    <button class="wa-btn" onclick="sendWhatsApp('5359646684')">📲 WhatsApp 1</button>
+    <button class="wa-btn" onclick="sendWhatsApp('5354562314')">📲 WhatsApp 2</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://cwgyjovdtnquffcjveon.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_6bWPNl5eOFfZ6AuneTO7hQ_rxumI46Y";
+
+  const db = (window.supabase && !SUPABASE_ANON_KEY.startsWith("PEGA_AQUI"))
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  let catalogData = { rate: 950, products: [] };
+  let order = [];
+
+  async function cargarDesdeSupabase() {
+    if (!db) return null;
+
+    let tasa = catalogData.rate || 950;
+    const { data: cfgData, error: cfgErr } = await db
+      .from("config")
+      .select("tasa_cup")
+      .eq("id", 1)
+      .maybeSingle();
+
+    const tasaNube = Number(cfgData?.tasa_cup);
+    if (!cfgErr && tasaNube > 0) {
+      tasa = tasaNube;
+    }
+
+    const { data: prodData, error: prodErr } = await db
+      .from("productos")
+      .select("codigo, nombre, categoria, precio_usd, existencia, foto")
+      .order("codigo", { ascending: true });
+
+    if (prodErr || !Array.isArray(prodData)) return null;
+
+    const productos = prodData.map((p) => ({
+      CODIGO: String(p.codigo || "").trim(),
+      DESCRIPCION: String(p.nombre || "").trim(),
+      CATEGORIA: String(p.categoria || "General").trim(),
+      "PRECIO VENTA": Number(p.precio_usd || 0),
+      EXISTENCIA: Number(p.existencia ?? 0),
+      FOTO: String(p.foto || "").trim()
+    }));
+
+    return { rate: tasa, products: productos };
+  }
+
+  async function init() {
+    try {
+      const nube = await cargarDesdeSupabase();
+      if (nube && nube.products.length > 0) {
+        catalogData = nube;
+      } else {
+        const res = await fetch('inventario.json?t=' + Date.now());
+        const localJson = await res.json();
+        catalogData = {
+          rate: Number(localJson.rate) || 950,
+          products: Array.isArray(localJson.products) ? localJson.products : []
+        };
+      }
+
+      document.getElementById('rateInfo').textContent = `Tasa referencial: 1 USD = ${catalogData.rate} CUP`;
+      const cats = [...new Set(catalogData.products.filter(p => Number(p.EXISTENCIA) > 0).map(p => p.CATEGORIA).filter(Boolean))];
+      document.getElementById('catFilter').innerHTML = '<option value="">Todas las categorías</option>' +
+        cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      renderCatalog();
+    } catch (e) {
+      document.getElementById('catalogGrid').innerHTML = '<p style="text-align:center; grid-column:1/-1;">Catálogo en actualización. Vuelve en unos minutos.</p>';
+    }
+  }
+
+  function tryNextImg(img, code) {
+    const exts = ['jpg', 'png', 'webp', 'jpeg'];
+    const step = parseInt(img.dataset.step || '0') + 1;
+    if (step < exts.length) {
+      img.dataset.step = step;
+      img.src = `fotos/${code}.${exts[step]}`;
+    } else {
+      img.style.display = 'none';
+    }
+  }
+
+  function renderCatalog() {
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    const cat = document.getElementById('catFilter').value;
+    const available = catalogData.products.filter(p => Number(p.EXISTENCIA) > 0 &&
+      (!cat || p.CATEGORIA === cat) &&
+      (String(p.DESCRIPCION).toLowerCase().includes(q) || String(p.CODIGO).toLowerCase().includes(q))
+    );
+
+    document.getElementById('catalogGrid').innerHTML = available.map(p => {
+      const precioUsd = Number(p['PRECIO VENTA'] || 0);
+      const existencia = Number(p.EXISTENCIA || 0);
+      const cup = Math.round(precioUsd * catalogData.rate);
+      const srcInicial = p.FOTO ? p.FOTO : `fotos/${p.CODIGO}.jpg`;
+      return `
+        <div class="card">
+          <div>
+            <div class="img-wrap">
+              <img src="${srcInicial}" data-step="0" onerror="tryNextImg(this, '${p.CODIGO}')" loading="lazy" />
+            </div>
+            <div class="cat-tag">${p.CATEGORIA || 'General'}</div>
+            <div class="title">${p.DESCRIPCION}</div>
+          </div>
+          <div>
+            <div class="price-usd">$${precioUsd.toFixed(2)} USD</div>
+            <div class="price-cup">≈ ${cup.toLocaleString()} CUP</div>
+            <div class="stock-info">Disponibles: ${existencia}</div>
+            <button class="add-btn" onclick="addOrder('${p.CODIGO}')">+ Agregar al pedido</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addOrder(code) {
+    const p = catalogData.products.find(x => String(x.CODIGO) === String(code));
+    if (!p) return;
+    const maxStock = Number(p.EXISTENCIA || 0);
+    const found = order.find(x => String(x.CODIGO) === String(code));
+    if (found) {
+      if (found.qty < maxStock) found.qty++;
+    } else if (maxStock > 0) {
+      order.push({ ...p, qty: 1 });
+    }
+    updateBar();
+  }
+
+  function updateBar() {
+    const bar = document.getElementById('cartBar');
+    if (order.length === 0) { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+    const count = order.reduce((s, i) => s + i.qty, 0);
+    const usd = order.reduce((s, i) => s + Number(i['PRECIO VENTA'] || 0) * i.qty, 0);
+    const cup = Math.round(usd * catalogData.rate);
+    document.getElementById('cartCount').textContent = `${count} producto(s)`;
+    document.getElementById('cartTotals').textContent = `$${usd.toFixed(2)} USD / ${cup.toLocaleString()} CUP`;
+  }
+
+  function sendWhatsApp(phone) {
+    let lines = ['Hola *ANDERIBAR TPV*, me gustaría pedir los siguientes productos:\n'];
+    let totalUSD = 0;
+    order.forEach(i => {
+      const sub = Number(i['PRECIO VENTA'] || 0) * i.qty;
+      totalUSD += sub;
+      lines.push(`• ${i.qty}x ${i.DESCRIPCION} (#${i.CODIGO}) - $${sub.toFixed(2)} USD`);
+    });
+    const totalCUP = Math.round(totalUSD * catalogData.rate);
+    lines.push(`\n*Total:* $${totalUSD.toFixed(2)} USD (≈ ${totalCUP.toLocaleString()} CUP)`);
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
+  }
+
+  init();
+</script>
+</body>
+</html>
